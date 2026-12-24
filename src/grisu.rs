@@ -189,8 +189,9 @@ static POW10: [u64; 17] = [
 /// The fraction phase without a loop per digit. Grisu2 emits digits of `p2 / 2^shift` and
 /// stops at the first `j` where the remainder of `p2 * 10^j` is below `delta * 10^j`. Once
 /// true that test stays true for every larger `j` (the remainder grows at most tenfold), so
-/// the stop is one plus the number of `j` that fail. Exact arithmetic in u128 equals the
-/// reference's wrapping word arithmetic up to the stop, where no product has wrapped yet.
+/// the search can stop at the first `j` that passes. Exact arithmetic in a double-width word
+/// equals the reference's wrapping word arithmetic up to the stop, where no product has
+/// wrapped yet.
 #[inline(always)]
 fn fraction<F: Format>(
     value: u64,
@@ -202,11 +203,12 @@ fn fraction<F: Format>(
     k: i32,
 ) -> Digits {
     let room = F::PRECISION + 1 - count;
-    let (p2, delta) = (p2.to_u128(), delta.to_u128());
-    let mask = (1u128 << shift) - 1;
+    let one = F::W::wide_from_u64(1);
+    let (p2, delta) = (p2.widen(), delta.widen());
+    let mask = (one << shift) - one;
     let mut j = 1;
     while j <= room {
-        let p = u128::from(POW10[j as usize]);
+        let p = F::W::wide_from_u64(POW10[j as usize]);
         if (p2 * p) & mask < delta * p {
             break;
         }
@@ -214,15 +216,15 @@ fn fraction<F: Format>(
     }
     if j > room {
         let p = POW10[room as usize];
-        let block = ((p2 * u128::from(p)) >> shift) as u64;
+        let block = F::W::wide_low_u64((p2 * F::W::wide_from_u64(p)) >> shift);
         return Digits { value: value * p + block, count: count + room, exp: k - room as i32 };
     }
     let p = POW10[j as usize];
-    let scaled = p2 * u128::from(p);
-    let rest = F::W::from_u128(scaled & mask);
+    let scaled = p2 * F::W::wide_from_u64(p);
+    let rest = F::W::narrow(scaled & mask);
     let scale = if j < 9 { F::small_pow10(j) } else { F::W::from_u32(0) };
-    let digits = value * p + (scaled >> shift) as u64;
-    let delta = F::W::from_u128(delta * u128::from(p));
+    let digits = value * p + F::W::wide_low_u64(scaled >> shift);
+    let delta = F::W::narrow(delta * F::W::wide_from_u64(p));
     let value = weed(digits, delta, rest, F::W::ONE << shift, wp_w.wrapping_mul(scale));
     Digits { value, count: count + j, exp: k - j as i32 }
 }
