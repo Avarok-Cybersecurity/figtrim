@@ -23,6 +23,7 @@ mod pow10;
 mod round;
 mod text;
 pub mod v0_3;
+mod word;
 
 use core::fmt::{self, Write};
 use float::Format;
