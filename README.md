@@ -19,6 +19,8 @@ dtoa-short's own tests pass unmodified. MIT OR Apache-2.0, no `unsafe`, `no_std`
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](#license)
 [![MSRV](https://img.shields.io/badge/MSRV-1.65-a16207?style=flat-square)](#compatibility)
 [![every f32 identical](https://img.shields.io/badge/every%20f32-identical%20to%20dtoa--short-4338ca?style=flat-square)](docs/design/04-proof.md)
+[![drop-in](https://img.shields.io/badge/dtoa--short%200.4-suite%20passing-4338ca?style=flat-square)](docs/COMPAT.md)
+[![speed](https://img.shields.io/badge/random%20f32-2.13%C3%97%20faster%20than%20dtoa--short-a16207?style=flat-square)](#benchmarks)
 
 [Quick start](#quick-start) · [Migrating from dtoa-short](#migrating-from-dtoa-short) · [Benchmarks](#benchmarks) ·
 [Limits](#what-this-does-not-prove) · [FAQ](#questions-people-ask) · Website: [figtrim.avarok.net](https://figtrim.avarok.net)
@@ -198,6 +200,10 @@ Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 **Is figtrim a drop-in replacement for dtoa-short?** Yes: rename the dependency (above). The text and the
 `Notation` are identical to dtoa-short 0.4.0 and 0.3.5 on all 4,294,967,296 `f32` values and on every `f64` in a
 210-million-value test set, checked in CI on every change, and dtoa-short's own tests pass unmodified.
+
+**How do I format a float to 6 significant digits in Rust without trailing zeros?** `figtrim::write(&mut s, x)` with
+an `f32` gives at most 6 significant digits (`100.0f32 / 3.0` is `33.3333`, `1.5f32` is `1.5`, `1e-9f32` is `1e-9`);
+an `f64` gives 15. `format!("{:.6}")` fixes the digits after the point instead, and keeps trailing zeros.
 
 **Does it print the same digits as ryu or `format!("{}")`?** No, and neither does dtoa-short: both crates round to
 6 or 15 significant digits, so `0.1 + 0.2` is `0.3` here and `0.30000000000000004` from ryu and `format!("{}")`.
