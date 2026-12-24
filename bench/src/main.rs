@@ -1,7 +1,7 @@
-//! Prints one JSON line per (type, workload, contender) cell: the median ns per value over
-//! SAMPLES timed passes, single thread, after one warm-up pass. Machine facts come from the
-//! environment (scripts/bench sets them), so this binary does no probing of its own.
-//! Usage: figtrim-bench [--filter <substring>]
+//! Prints one JSON line per (family, workload, contender) cell: the median ns per value over
+//! SAMPLES timed passes, single thread, after one warm-up pass. scripts/bench/drive.mjs runs it
+//! once per workload in fresh processes and adds the machine facts to each line.
+//! Usage: figtrim-bench list | figtrim-bench <family>/<workload>
 
 use std::fmt::Write;
 use std::hint::black_box;
@@ -36,19 +36,20 @@ fn cell<T: Copy>(
     time_pass(values, &mut sink, &f);
     let mut samples: Vec<f64> = (0..SAMPLES).map(|_| time_pass(values, &mut sink, &f)).collect();
     samples.sort_by(f64::total_cmp);
-    let meta = std::env::var("FIGTRIM_BENCH_META").unwrap_or_default();
     println!(
-        "{{\"type\":\"{ty}\",\"workload\":\"{workload}\",\"contender\":\"{contender}\",\"version\":\"{version}\",\"n\":{},\"nsPerOp\":{:.3},\"samples\":{SAMPLES},\"threads\":1{meta}}}",
+        "{{\"family\":\"{ty}\",\"workload\":\"{workload}\",\"contender\":\"{contender}\",\"version\":\"{version}\",\"n\":{},\"nsPerOp\":{:.3},\"samples\":{SAMPLES},\"threads\":1}}",
         values.len(),
         samples[SAMPLES / 2]
     );
 }
 
 macro_rules! suite {
-    ($ty:ty, $name:expr, $workload:expr, $values:expr, $filter:expr) => {{
+    ($ty:ty, $name:expr, $workload:expr, $values:expr, $only:expr) => {{
         let v: &[$ty] = $values;
         let (ty, w) = ($name, $workload);
-        if format!("{ty}/{w}").contains($filter) {
+        if $only == "list" {
+            println!("{ty}/{w}");
+        } else if $only == format!("{ty}/{w}") {
             cell(ty, w, "figtrim", "0.1.0", v, |s, x| {
                 figtrim::write(s, x).unwrap();
             });
@@ -63,21 +64,28 @@ macro_rules! suite {
             });
             cell(ty, w, "ryu", "1.0.23", v, |s, x| s.push_str(ryu::Buffer::new().format_finite(x)));
             cell(ty, w, "std", "rustc", v, |s, x| write!(s, "{}", x).unwrap());
+            // The floor: copying figtrim's finished text into the sink, i.e. the writer's share
+            // of every contender's time. Indexed by position, so it touches no float at all.
+            let texts: Vec<String> = v
+                .iter()
+                .map(|&x| {
+                    let mut s = String::new();
+                    figtrim::write(&mut s, x).unwrap();
+                    s
+                })
+                .collect();
+            let idx: Vec<usize> = (0..v.len()).collect();
+            cell(ty, w, "floor", "copy", &idx, |s, i| s.push_str(&texts[i]));
         }
     }};
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let filter = args
-        .iter()
-        .position(|a| a == "--filter")
-        .and_then(|i| args.get(i + 1))
-        .map_or("", String::as_str);
+    let only = std::env::args().nth(1).expect("usage: figtrim-bench list | <family>/<workload>");
     for (workload, values) in data::f32_sets() {
-        suite!(f32, "f32", workload, &values, filter);
+        suite!(f32, "f32", workload, &values, only);
     }
     for (workload, values) in data::f64_sets() {
-        suite!(f64, "f64", workload, &values, filter);
+        suite!(f64, "f64", workload, &values, only);
     }
 }
