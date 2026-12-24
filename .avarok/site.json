@@ -1,5 +1,6 @@
 {
   "generated": "Generated from city.yaml in https://github.com/Avarok-Cybersecurity/avarok-map. Do not edit; open a pull request there.",
+  "generated_from": "410a7f39a99afbf9631de0fbf153bb7387d8ab73",
   "identity": {
     "category": {
       "id": "copyleft",
@@ -173,7 +174,14 @@
       "tagline": "resume scorer"
     }
   ],
-  "packages": [],
+  "packages": [
+    {
+      "name": "figtrim",
+      "registry": "crates.io",
+      "url": "https://crates.io/crates/figtrim",
+      "version": "0.1.0"
+    }
+  ],
   "replaces": [
     {
       "benchmark": {
