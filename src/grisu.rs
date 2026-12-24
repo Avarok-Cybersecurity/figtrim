@@ -204,13 +204,14 @@ fn fraction<F: Format>(
     let room = F::PRECISION + 1 - count;
     let (p2, delta) = (p2.to_u128(), delta.to_u128());
     let mask = (1u128 << shift) - 1;
-    let mut fails = 0;
-    for j in 1..=F::PRECISION {
+    let mut j = 1;
+    while j <= room {
         let p = u128::from(POW10[j as usize]);
-        let stops = (p2 * p) & mask < delta * p;
-        fails += u32::from(!stops & (j <= room));
+        if (p2 * p) & mask < delta * p {
+            break;
+        }
+        j += 1;
     }
-    let j = fails + 1;
     if j > room {
         let p = POW10[room as usize];
         let block = ((p2 * u128::from(p)) >> shift) as u64;
