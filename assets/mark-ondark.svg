@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="figtrim">
+  <title>figtrim</title>
+  <circle cx="7" cy="52" r="4.5" fill="#facc15"/>
+  <rect x="13.5" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="21.7" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="29.9" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="38.1" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="53.5" y="40" width="3.5" height="16" rx="1.5" fill="#a5b4fc" opacity="0.45"/>
+  <rect x="59.5" y="46" width="3.5" height="10" rx="1.5" fill="#a5b4fc" opacity="0.45"/>
+  <line x1="46.5" y1="7" x2="50.5" y2="59" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

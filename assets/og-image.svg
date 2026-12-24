@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="figtrim: a drop-in replacement for dtoa-short 0.4">
+  <title>figtrim: a drop-in replacement for dtoa-short 0.4</title>
+  <rect width="1200" height="630" fill="#0d0f1c"/>
+  <svg x="80" y="96" width="176" height="176" viewBox="0 0 64 64">
+  <circle cx="7" cy="52" r="4.5" fill="#facc15"/>
+  <rect x="13.5" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="21.7" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="29.9" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="38.1" y="12" width="5.5" height="44" rx="1.5" fill="#a5b4fc"/>
+  <rect x="53.5" y="40" width="3.5" height="16" rx="1.5" fill="#a5b4fc" opacity="0.45"/>
+  <rect x="59.5" y="46" width="3.5" height="10" rx="1.5" fill="#a5b4fc" opacity="0.45"/>
+  <line x1="46.5" y1="7" x2="50.5" y2="59" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="296" y="215" font-size="108" font-weight="700" fill="#eef0fb">figtrim</text>
+    <text x="80" y="362" font-size="44" font-weight="600" fill="#eef0fb">A drop-in replacement for dtoa-short 0.4</text>
+    <text x="80" y="420" font-size="30" fill="#b6bad3">Floats to short decimal text for Rust: 6 digits for f32, 15 for f64</text>
+    <text x="80" y="470" font-size="30" fill="#b6bad3">Byte-identical output, checked on every one of the 2^32 f32 values</text>
+    <text x="80" y="560" font-size="24" fill="#b6bad3">MIT OR Apache-2.0 · github.com/Avarok-Cybersecurity/figtrim</text>
+  </g>
+</svg>

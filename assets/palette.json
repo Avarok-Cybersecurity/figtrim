@@ -1,0 +1,9 @@
+{
+  "name": "figtrim",
+  "accent": { "light": "#4338ca", "dark": "#a5b4fc" },
+  "brand": { "light": "#a16207", "dark": "#facc15" },
+  "mark": {
+    "light": { "digit": "#4338ca", "cut": "#a16207" },
+    "dark": { "digit": "#a5b4fc", "cut": "#facc15" }
+  }
+}

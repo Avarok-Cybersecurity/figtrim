@@ -1,0 +1,34 @@
+name: Bug report
+description: Output that differs from dtoa-short 0.4, a panic, or a slowdown.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The value, what you expected, and what figtrim wrote instead.
+    validations:
+      required: true
+  - type: input
+    id: bits
+    attributes:
+      label: Bit pattern
+      description: "`f32::to_bits` or `f64::to_bits` of the value, in hex (e.g. 0x3dcccccd)."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: figtrim version or commit
+    validations:
+      required: true
+  - type: input
+    id: rustc
+    attributes:
+      label: rustc --version and target
+    validations:
+      required: true
+  - type: textarea
+    id: compat
+    attributes:
+      label: Output of dtoa-short 0.4 (if known)
