@@ -50,27 +50,47 @@ macro_rules! suite {
         if $only == "list" {
             println!("{ty}/{w}");
         } else if $only == format!("{ty}/{w}") {
-            cell(ty, w, "figtrim", "0.1.0", v, |s, x| {
+            // Each contender is called from its own non-inlined function, once: the shape of a
+            // serialiser that wraps the formatter (cssparser's write_numeric, for example), and
+            // the same for every contender, so no loop is optimised across calls.
+            #[inline(never)]
+            fn ours(s: &mut Sink, x: $ty) {
                 figtrim::write(s, x).unwrap();
-            });
-            cell(ty, w, "dtoa-short", "0.4.0", v, |s, x| {
+            }
+            #[inline(never)]
+            fn short_04(s: &mut Sink, x: $ty) {
                 dtoa_short_04::write(s, x).unwrap();
-            });
-            cell(ty, w, "dtoa-short-0.3", "0.3.5", v, |s, x| {
+            }
+            #[inline(never)]
+            fn short_03(s: &mut Sink, x: $ty) {
                 dtoa_short_03::write(s, x).unwrap();
-            });
-            cell(ty, w, "dtoa", "1.0.11", v, |s, x| {
-                s.push_str(dtoa::Buffer::new().format_finite(x))
-            });
-            cell(ty, w, "ryu", "1.0.23", v, |s, x| s.push_str(ryu::Buffer::new().format_finite(x)));
-            cell(ty, w, "std", "rustc", v, |s, x| write!(s, "{}", x).unwrap());
-            // The floor: copying figtrim's finished text into the sink, i.e. the writer's share
-            // of every contender's time. Indexed by position, so it touches no float at all.
+            }
+            #[inline(never)]
+            fn grisu(s: &mut Sink, x: $ty) {
+                s.push_str(dtoa::Buffer::new().format_finite(x));
+            }
+            #[inline(never)]
+            fn ryu(s: &mut Sink, x: $ty) {
+                s.push_str(ryu::Buffer::new().format_finite(x));
+            }
+            #[inline(never)]
+            fn std(s: &mut Sink, x: $ty) {
+                write!(s, "{}", x).unwrap();
+            }
+            cell(ty, w, "figtrim", "0.1.0", v, ours);
+            cell(ty, w, "dtoa-short", "0.4.0", v, short_04);
+            cell(ty, w, "dtoa-short-0.3", "0.3.5", v, short_03);
+            cell(ty, w, "dtoa", "1.0.11", v, grisu);
+            cell(ty, w, "ryu", "1.0.23", v, ryu);
+            cell(ty, w, "std", "rustc", v, std);
+            // The floor: copying the finished text (dtoa-short's, which is figtrim's) into the
+            // sink, i.e. the writer's share of every contender's time. Indexed by position, so it
+            // touches no float at all.
             let texts: Vec<String> = v
                 .iter()
                 .map(|&x| {
                     let mut s = String::new();
-                    figtrim::write(&mut s, x).unwrap();
+                    dtoa_short_04::write(&mut s, x).unwrap();
                     s
                 })
                 .collect();
