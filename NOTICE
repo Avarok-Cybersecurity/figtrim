@@ -1,0 +1,28 @@
+figtrim is an independent implementation of reduced-precision float formatting (6
+significant digits for f32, 15 for f64) written from a clean-room behavioural specification
+(docs/spec/) and from the published literature and permissively licensed references:
+
+  * Loitsch, "Printing Floating-Point Numbers Quickly and Accurately with Integers"
+    (PLDI 2010), the Grisu2 algorithm
+  * the dtoa crate 1.0.11 by David Tolnay (MIT OR Apache-2.0), a Rust port of Milo Yip's
+    dtoa.h from RapidJSON (MIT), consulted for Grisu2's exact digit generation, which figtrim
+    reproduces digit for digit; the cached powers of ten in src/pow10.rs were generated
+    independently by scripts/gen-pow10.py and are identical to that crate's table
+
+Its public API is compatible with the dtoa-short crate (0.4.0 at the root, 0.3.5 in the
+v0_3 module), which is licensed under MPL-2.0. No code, comments, tests or documentation
+text was taken from that crate or from any other copyleft project. The specification was
+written by a separate author from dtoa-short's public API documentation, registry metadata,
+repository metadata and black-box behaviour; the implementer worked from that specification
+and the references above only and never read the source of dtoa-short.
+
+dtoa-short 0.4.0 and 0.3.5 are used, unmodified from crates.io, only as development-time
+black-box oracles in the differential tests (tests/), in the unpublished figtrim-oracle and
+figtrim-bench crates, and as benchmark baselines. dtoa-short's own test file is downloaded
+at a pinned commit and run unmodified in CI (compat/run-upstream-suite.sh). None of these is
+part of any published build of figtrim, and the test file is never committed here.
+
+dtoa 1.0.11 (MIT OR Apache-2.0) and ryu 1.0.23 (Apache-2.0 OR BSL-1.0) are benchmark
+baselines only.
+
+The brand assets under assets/ are figtrim's own.

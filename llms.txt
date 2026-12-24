@@ -1,0 +1,53 @@
+# figtrim
+
+> figtrim formats f32 with 6 significant digits and f64 with 15, the short float text style
+> engines write for CSS lengths, percentages and colours. It is a drop-in replacement for the
+> dtoa-short crate: the text and the Notation (decimal point, E-notation) are identical to
+> dtoa-short on all 4,294,967,296 f32 values and on every f64 tested, and dtoa-short's own tests
+> pass unmodified. It is an independent, clean-room implementation with no unsafe code and no
+> dependencies.
+
+Crate: figtrim; crates.io https://crates.io/crates/figtrim
+Version: 0.1.0
+License: MIT OR Apache-2.0
+Repository: https://github.com/Avarok-Cybersecurity/figtrim
+Website: https://figtrim.avarok.net
+Published by: Avarok Cybersecurity (https://github.com/Avarok-Cybersecurity)
+Rust: 1.65 or newer; no_std, no allocation
+
+## Migrating from dtoa-short
+
+From 0.4, rename the dependency; no source change.
+
+    [dependencies]
+    dtoa-short = { package = "figtrim", version = "0.1" }   # was dtoa-short = "0.4"
+
+From 0.3 (the version cssparser 0.38 uses): `use figtrim::v0_3 as dtoa_short;`, whose write()
+formats NaN and infinities as 0.3.5 does.
+
+Differences a caller can notice (docs/COMPAT.md): Floating's supertrait is a private sealing
+trait instead of dtoa::Float; no dependencies; Rust 1.65.
+
+## Speed (Apple M3 Max, single thread, median of 5 processes)
+
+- Random f32 values: 2.13x faster than dtoa-short 0.4.0 (40.5 ns vs 86.4 ns per value).
+- Random f64 values: 2.12x (47.9 ns vs 102 ns).
+- CSS-like values: whole numbers 2.75x (f32) and 2.97x (f64); k/3 and k/7 2.77x to 3.00x;
+  one or two decimals (k/10, k/100) 1.55x to 2.02x.
+- ryu 1.0.23 (shortest round-trip output, not the same text) is faster on random values.
+- Raw data: bench/results/2026-12-24-apple-m3-max.jsonl
+
+## How identical output is proven
+
+- Every f32 bit pattern compared with dtoa-short 0.4.0 and 0.3.5 (text, Notation, errors), in CI.
+- f64: 200 million random values, about 7 million targeted values (powers of ten, ties, carries,
+  thresholds, integers, subnormals, extremes), property tests.
+- dtoa-short 0.4.0's tests/basic.rs run unmodified in CI.
+
+## Docs
+
+- README: https://github.com/Avarok-Cybersecurity/figtrim#readme
+- Compatibility: https://github.com/Avarok-Cybersecurity/figtrim/blob/main/docs/COMPAT.md
+- Design: https://github.com/Avarok-Cybersecurity/figtrim/blob/main/docs/DESIGN.md
+- Proof: https://github.com/Avarok-Cybersecurity/figtrim/blob/main/docs/design/04-proof.md
+- API: https://docs.rs/figtrim
