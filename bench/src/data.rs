@@ -17,9 +17,7 @@ impl Rng {
 }
 
 fn css<T>(div: f64, cast: impl Fn(f64) -> T) -> Vec<T> {
-    (-100_000..=100_000)
-        .map(|k| cast(f64::from(k) / div))
-        .collect()
+    (-100_000..=100_000).map(|k| cast(f64::from(k) / div)).collect()
 }
 
 pub fn f32_sets() -> Vec<(&'static str, Vec<f32>)> {
@@ -30,22 +28,11 @@ pub fn f32_sets() -> Vec<(&'static str, Vec<f32>)> {
         .collect();
     vec![
         ("random-bits", random),
-        (
-            "css-k/10",
-            (-100_000..=100_000).map(|k| k as f32 / 10.0).collect(),
-        ),
-        (
-            "css-k/100",
-            (-100_000..=100_000).map(|k| k as f32 / 100.0).collect(),
-        ),
-        (
-            "css-k/3",
-            (-100_000..=100_000).map(|k| k as f32 / 3.0).collect(),
-        ),
-        (
-            "css-k/7",
-            (-100_000..=100_000).map(|k| k as f32 / 7.0).collect(),
-        ),
+        ("css-integers", (-100_000..=100_000).map(|k| k as f32).collect()),
+        ("css-k/10", (-100_000..=100_000).map(|k| k as f32 / 10.0).collect()),
+        ("css-k/100", (-100_000..=100_000).map(|k| k as f32 / 100.0).collect()),
+        ("css-k/3", (-100_000..=100_000).map(|k| k as f32 / 3.0).collect()),
+        ("css-k/7", (-100_000..=100_000).map(|k| k as f32 / 7.0).collect()),
     ]
 }
 
@@ -57,6 +44,7 @@ pub fn f64_sets() -> Vec<(&'static str, Vec<f64>)> {
         .collect();
     vec![
         ("random-bits", random),
+        ("css-integers", css(1.0, |x| x)),
         ("css-k/10", css(10.0, |x| x)),
         ("css-k/100", css(100.0, |x| x)),
         ("css-k/3", css(3.0, |x| x)),

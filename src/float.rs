@@ -132,6 +132,9 @@ pub trait Format: Copy {
     /// `self < 0.0` (false for every NaN, so a negative NaN gets no sign).
     fn is_negative(self) -> bool;
     fn is_finite(self) -> bool;
+    /// `|self|` when it is a whole number below `10^PRECISION` (then the source digits are
+    /// exactly its decimal digits and nothing is rounded).
+    fn small_integer(self) -> Option<u64>;
 }
 
 const SMALL_POW10_32: [u32; 10] =
@@ -172,6 +175,12 @@ impl Format for f32 {
     fn is_finite(self) -> bool {
         f32::is_finite(self)
     }
+    #[inline(always)]
+    fn small_integer(self) -> Option<u64> {
+        let a = f32::from_bits(self.to_bits() & 0x7fff_ffff);
+        let n = a as u32;
+        (a < 1e6 && n as f32 == a).then_some(u64::from(n))
+    }
 }
 
 impl Format for f64 {
@@ -208,5 +217,11 @@ impl Format for f64 {
     #[inline(always)]
     fn is_finite(self) -> bool {
         f64::is_finite(self)
+    }
+    #[inline(always)]
+    fn small_integer(self) -> Option<u64> {
+        let a = f64::from_bits(self.to_bits() & 0x7fff_ffff_ffff_ffff);
+        let n = a as u64;
+        (a < 1e15 && n as f64 == a).then_some(n)
     }
 }

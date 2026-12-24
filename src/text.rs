@@ -100,3 +100,34 @@ pub(crate) fn layout(negative: bool, d: &Decimal, out: &mut [u8; MAX_LEN]) -> (u
     put_digits(out, at + count, d.digits, count);
     (at + int_len, PLAIN_INT)
 }
+
+/// Lays out a whole number `n` with 1 to 15 digits (negated when `negative`).
+#[inline(always)]
+pub(crate) fn integer(negative: bool, n: u64, out: &mut [u8; MAX_LEN]) -> (usize, Notation) {
+    let at = usize::from(negative);
+    out[0] = if negative { b'-' } else { b'0' };
+    let mut count = 1;
+    while count < 15 && n >= DECADES[count] {
+        count += 1;
+    }
+    put_digits(out, at + count, n, count);
+    (at + count, PLAIN_INT)
+}
+
+static DECADES: [u64; 15] = [
+    1,
+    10,
+    100,
+    1_000,
+    10_000,
+    100_000,
+    1_000_000,
+    10_000_000,
+    100_000_000,
+    1_000_000_000,
+    10_000_000_000,
+    100_000_000_000,
+    1_000_000_000_000,
+    10_000_000_000_000,
+    100_000_000_000_000,
+];

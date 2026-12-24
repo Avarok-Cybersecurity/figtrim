@@ -15,26 +15,13 @@ fn parse(s: String) -> f64 {
 }
 
 pub fn values() -> impl Iterator<Item = f64> {
-    let powers = (-330..=310)
-        .map(|e| parse(format!("1e{e}")))
-        .filter(|v| v.is_finite() && *v != 0.0);
+    let powers =
+        (-330..=310).map(|e| parse(format!("1e{e}"))).filter(|v| v.is_finite() && *v != 0.0);
     let powers = powers.flat_map(|v| around(v, 3));
-    let thresholds = [
-        1e21,
-        1e20,
-        1e-6,
-        1e-7,
-        1e15,
-        1e16,
-        1e17,
-        1.0,
-        0.1,
-        f64::MAX,
-        f64::MIN_POSITIVE,
-        5e-324,
-    ]
-    .into_iter()
-    .flat_map(|v| around(v, 20_000));
+    let thresholds =
+        [1e21, 1e20, 1e-6, 1e-7, 1e15, 1e16, 1e17, 1.0, 0.1, f64::MAX, f64::MIN_POSITIVE, 5e-324]
+            .into_iter()
+            .flat_map(|v| around(v, 20_000));
     let ties = (-320..=300).flat_map(|e| {
         [
             "1.234567890123455",
@@ -47,9 +34,10 @@ pub fn values() -> impl Iterator<Item = f64> {
         .map(move |m| parse(format!("{m}e{e}")))
     });
     let ties = ties.filter(|v| v.is_finite()).flat_map(|v| around(v, 3));
-    let ints = (0..200_000u64)
-        .flat_map(|k| [(1u64 << 53) - k, (1u64 << 53) + 2 * k])
-        .map(|i| i as f64);
+    let ints =
+        (0..200_000u64).flat_map(|k| [(1u64 << 53) - k, (1u64 << 53) + 2 * k]).map(|i| i as f64);
+    let small_ints = (0..2_000_000u64).map(|i| i as f64);
+    let decades = (1..=16u32).flat_map(|e| around(10f64.powi(e as i32) - 1.0, 64));
     let halves = (0..200_000u64).map(|k| 999_999_999_999_000.0 + k as f64 + 0.5);
     let low = (1..200_000u64).map(f64::from_bits);
     let top = (0..200_000u64).map(|k| f64::from_bits(f64::MAX.to_bits() - k));
@@ -58,6 +46,8 @@ pub fn values() -> impl Iterator<Item = f64> {
     both_signs(
         powers
             .chain(thresholds)
+            .chain(small_ints)
+            .chain(decades)
             .chain(ties)
             .chain(ints)
             .chain(halves)
@@ -65,12 +55,5 @@ pub fn values() -> impl Iterator<Item = f64> {
             .chain(top),
     )
     .chain(non_finite)
-    .chain([
-        f64::NAN,
-        -f64::NAN,
-        f64::INFINITY,
-        f64::NEG_INFINITY,
-        0.0,
-        -0.0,
-    ])
+    .chain([f64::NAN, -f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -0.0])
 }

@@ -129,6 +129,9 @@ fn format<F: Format>(value: F, buf: &mut [u8; text::MAX_LEN]) -> (usize, Notatio
     if value.is_zero() {
         return (1, Notation { decimal_point: false, scientific: false });
     }
+    if let Some(n) = value.small_integer() {
+        return text::integer(value.is_negative(), n, buf);
+    }
     let source = grisu::digits::<F>(value.magnitude_bits());
     let decimal = round::shorten(source, F::PRECISION);
     text::layout(value.is_negative(), &decimal, buf)
