@@ -1,0 +1,29 @@
+[package]
+name = "figtrim"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.65"
+description = "Short decimal text for f32 and f64 (6 / 15 significant digits). A drop-in replacement for the dtoa-short crate 0.4 with byte-identical output, checked on all 2^32 f32 values. no_std, no unsafe, no allocation."
+license = "MIT OR Apache-2.0"
+authors = ["Thomas Braun"]
+repository = "https://github.com/Avarok-Cybersecurity/figtrim"
+homepage = "https://figtrim.avarok.net"
+documentation = "https://docs.rs/figtrim"
+readme = "README.md"
+keywords = ["float", "dtoa", "css", "formatting", "no-std"]
+categories = ["value-formatting", "no-std", "encoding"]
+include = ["src/**/*.rs", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "CHANGELOG.md"]
+
+[workspace]
+members = ["oracle", "bench"]
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"
+# Black-box oracles for the differential tests only; MPL-2.0, never part of a build of figtrim.
+dtoa_short = { package = "dtoa-short", version = "=0.4.0" }
+dtoa_short_03 = { package = "dtoa-short", version = "=0.3.5" }
+
+[profile.release]
+codegen-units = 1

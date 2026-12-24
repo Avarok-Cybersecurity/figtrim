@@ -1,0 +1,107 @@
+{
+  "name": "figtrim",
+  "inputs": [
+    "bench/results/2026-12-24-apple-m3-max.jsonl"
+  ],
+  "headline": {
+    "family": "f32",
+    "workload": "random-bits",
+    "against": "dtoa-short"
+  },
+  "families": [
+    {
+      "id": "f32",
+      "title": "f32 (6 significant digits)",
+      "workloads": [
+        "random-bits",
+        "css-integers",
+        "css-k/10",
+        "css-k/100",
+        "css-k/3",
+        "css-k/7"
+      ],
+      "series": [
+        "figtrim",
+        "dtoa-short",
+        "dtoa-short-0.3",
+        "ryu",
+        "std"
+      ],
+      "table": [
+        "figtrim",
+        "dtoa-short",
+        "dtoa-short-0.3",
+        "dtoa",
+        "ryu",
+        "std",
+        "floor"
+      ],
+      "ratios": [
+        "dtoa-short",
+        "dtoa-short-0.3"
+      ]
+    },
+    {
+      "id": "f64",
+      "title": "f64 (15 significant digits)",
+      "workloads": [
+        "random-bits",
+        "css-integers",
+        "css-k/10",
+        "css-k/100",
+        "css-k/3",
+        "css-k/7"
+      ],
+      "series": [
+        "figtrim",
+        "dtoa-short",
+        "dtoa-short-0.3",
+        "ryu",
+        "std"
+      ],
+      "table": [
+        "figtrim",
+        "dtoa-short",
+        "dtoa-short-0.3",
+        "dtoa",
+        "ryu",
+        "std",
+        "floor"
+      ],
+      "ratios": [
+        "dtoa-short",
+        "dtoa-short-0.3"
+      ]
+    }
+  ],
+  "contenders": [
+    {
+      "id": "figtrim",
+      "label": "figtrim 0.1.0"
+    },
+    {
+      "id": "dtoa-short",
+      "label": "dtoa-short 0.4.0"
+    },
+    {
+      "id": "dtoa-short-0.3",
+      "label": "dtoa-short 0.3.5"
+    },
+    {
+      "id": "ryu",
+      "label": "ryu 1.0.23 (shortest)"
+    },
+    {
+      "id": "std",
+      "label": "std Display (shortest)"
+    },
+    {
+      "id": "dtoa",
+      "label": "dtoa 1.0.11 (Grisu2)"
+    },
+    {
+      "id": "floor",
+      "label": "copy only (floor)"
+    }
+  ]
+}
