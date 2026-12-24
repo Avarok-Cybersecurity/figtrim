@@ -34,9 +34,7 @@ fn cell<T: Copy>(
 ) {
     let mut sink = Sink::with_capacity(64);
     time_pass(values, &mut sink, &f);
-    let mut samples: Vec<f64> = (0..SAMPLES)
-        .map(|_| time_pass(values, &mut sink, &f))
-        .collect();
+    let mut samples: Vec<f64> = (0..SAMPLES).map(|_| time_pass(values, &mut sink, &f)).collect();
     samples.sort_by(f64::total_cmp);
     let meta = std::env::var("FIGTRIM_BENCH_META").unwrap_or_default();
     println!(
@@ -63,9 +61,7 @@ macro_rules! suite {
             cell(ty, w, "dtoa", "1.0.11", v, |s, x| {
                 s.push_str(dtoa::Buffer::new().format_finite(x))
             });
-            cell(ty, w, "ryu", "1.0.23", v, |s, x| {
-                s.push_str(ryu::Buffer::new().format_finite(x))
-            });
+            cell(ty, w, "ryu", "1.0.23", v, |s, x| s.push_str(ryu::Buffer::new().format_finite(x)));
             cell(ty, w, "std", "rustc", v, |s, x| write!(s, "{}", x).unwrap());
         }
     }};

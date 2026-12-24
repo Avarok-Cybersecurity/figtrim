@@ -11,15 +11,12 @@ use std::sync::Mutex;
 mod targeted;
 
 fn arg(args: &[String], name: &str) -> Option<String> {
-    args.iter()
-        .position(|a| a == name)
-        .and_then(|i| args.get(i + 1).cloned())
+    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
 fn required<T: std::str::FromStr>(args: &[String], name: &str) -> T {
     let raw = arg(args, name).unwrap_or_else(|| panic!("missing {name}"));
-    raw.parse()
-        .unwrap_or_else(|_| panic!("bad value for {name}: {raw}"))
+    raw.parse().unwrap_or_else(|_| panic!("bad value for {name}: {raw}"))
 }
 
 fn hex(args: &[String], name: &str) -> Option<u64> {
@@ -42,8 +39,7 @@ impl Report {
     }
     fn add(&self, checked: u64, mismatches: Vec<String>) {
         self.checked.fetch_add(checked, Ordering::Relaxed);
-        self.bad
-            .fetch_add(mismatches.len() as u64, Ordering::Relaxed);
+        self.bad.fetch_add(mismatches.len() as u64, Ordering::Relaxed);
         let mut s = self.samples.lock().expect("lock");
         let room = 20usize.saturating_sub(s.len());
         s.extend(mismatches.into_iter().take(room));
@@ -52,10 +48,7 @@ impl Report {
         for s in self.samples.lock().expect("lock").iter() {
             println!("MISMATCH {s}");
         }
-        let (n, bad) = (
-            self.checked.load(Ordering::Relaxed),
-            self.bad.load(Ordering::Relaxed),
-        );
+        let (n, bad) = (self.checked.load(Ordering::Relaxed), self.bad.load(Ordering::Relaxed));
         println!("{what}: checked {n}, mismatches {bad}");
         std::process::exit(i32::from(bad != 0));
     }
@@ -94,9 +87,7 @@ fn main() {
             let end = hex(&args, "--end").unwrap_or(1 << 32);
             run_chunks(threads, start, end, &report, |lo, hi| {
                 let mut c = Checker::default();
-                let bad = (lo..hi)
-                    .filter_map(|b| c.check_f32(f32::from_bits(b as u32)))
-                    .collect();
+                let bad = (lo..hi).filter_map(|b| c.check_f32(f32::from_bits(b as u32))).collect();
                 (hi - lo, bad)
             });
             report.finish(&format!("f32 {start:#x}..{end:#x}"));
@@ -108,9 +99,8 @@ fn main() {
             run_chunks(threads, 0, count, &report, |lo, hi| {
                 let mut c = Checker::default();
                 let mut rng = Rng(seed ^ lo.wrapping_mul(0xD1B5_4A32_D192_ED03) | 1);
-                let bad = (lo..hi)
-                    .filter_map(|_| c.check_f64(f64::from_bits(rng.next_u64())))
-                    .collect();
+                let bad =
+                    (lo..hi).filter_map(|_| c.check_f64(f64::from_bits(rng.next_u64()))).collect();
                 (hi - lo, bad)
             });
             report.finish(&format!("f64 random (seed {seed})"));
@@ -118,10 +108,8 @@ fn main() {
         Some("f64-targeted") => {
             let mut c = Checker::default();
             let mut n = 0u64;
-            let bad: Vec<String> = targeted::values()
-                .inspect(|_| n += 1)
-                .filter_map(|v| c.check_f64(v))
-                .collect();
+            let bad: Vec<String> =
+                targeted::values().inspect(|_| n += 1).filter_map(|v| c.check_f64(v)).collect();
             report.add(n, bad);
             report.finish("f64 targeted");
         }

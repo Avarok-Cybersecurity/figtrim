@@ -121,3 +121,60 @@ fn integer_log_formula_matches_the_float_one() {
         assert_eq!(crate::grisu::ceil_log10_pow2(x), k, "x = {x}");
     }
 }
+
+/// A writer that accepts at most `room` bytes in total and rejects (writing nothing) any call
+/// that would exceed it, recording how often it was called.
+struct Tight {
+    room: usize,
+    text: String,
+    calls: usize,
+}
+
+impl core::fmt::Write for Tight {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        self.calls += 1;
+        if self.text.len() + s.len() > self.room {
+            return Err(core::fmt::Error);
+        }
+        self.text.push_str(s);
+        Ok(())
+    }
+}
+
+#[test]
+fn writer_failure_is_reported_once_and_nothing_is_written() {
+    for v in [-123.456f64, -1.7976931348623157e308, 1e21, 9.999999999999999e20, -2.5e-10] {
+        let full = text(v).0;
+        for room in 0..=full.len() + 1 {
+            let mut w = Tight { room, text: String::new(), calls: 0 };
+            let r = write(&mut w, v);
+            assert_eq!(w.calls, 1, "one write_str call for {v:e}");
+            if room < full.len() {
+                assert_eq!(r, Err(Error::Format(core::fmt::Error)));
+                assert!(w.text.is_empty());
+            } else {
+                assert_eq!(w.text, full);
+                assert!(r.is_ok());
+            }
+        }
+    }
+}
+
+#[test]
+fn text_is_appended() {
+    let mut s = String::from("abc");
+    write(&mut s, 2.5f32).unwrap();
+    assert_eq!(s, "abc2.5");
+}
+
+#[test]
+fn v0_3_formats_non_finite_and_matches_the_root_for_finite() {
+    let mut s = String::new();
+    let n = crate::v0_3::write(&mut s, f32::NAN).unwrap();
+    assert_eq!((s.as_str(), n), ("5.10424e38", SCI_FRAC));
+    for v in [0.1f64, -1e21, 123456.0, 1e-7] {
+        let mut a = String::new();
+        let na = crate::v0_3::write(&mut a, v).unwrap();
+        assert_eq!((a, na), text(v));
+    }
+}

@@ -11,10 +11,7 @@ pub struct Buf {
 
 impl Buf {
     pub fn new() -> Self {
-        Buf {
-            bytes: [0; 64],
-            len: 0,
-        }
+        Buf { bytes: [0; 64], len: 0 }
     }
     pub fn clear(&mut self) {
         self.len = 0;
