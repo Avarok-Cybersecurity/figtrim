@@ -25,10 +25,21 @@ pub trait Word:
     fn from_u32(v: u32) -> Self;
     /// The low 32 bits (truncating).
     fn low_u32(self) -> u32;
+    fn to_u128(self) -> u128;
+    /// The low bits of `v` (truncating).
+    fn from_u128(v: u128) -> Self;
 }
 
 impl Word for u32 {
     const ONE: Self = 1;
+    #[inline(always)]
+    fn to_u128(self) -> u128 {
+        u128::from(self)
+    }
+    #[inline(always)]
+    fn from_u128(v: u128) -> Self {
+        v as u32
+    }
     #[inline(always)]
     fn leading_zeros(self) -> u32 {
         u32::leading_zeros(self)
@@ -61,6 +72,14 @@ impl Word for u32 {
 
 impl Word for u64 {
     const ONE: Self = 1;
+    #[inline(always)]
+    fn to_u128(self) -> u128 {
+        u128::from(self)
+    }
+    #[inline(always)]
+    fn from_u128(v: u128) -> Self {
+        v as u64
+    }
     #[inline(always)]
     fn leading_zeros(self) -> u32 {
         u64::leading_zeros(self)
@@ -115,18 +134,8 @@ pub trait Format: Copy {
     fn is_finite(self) -> bool;
 }
 
-const SMALL_POW10_32: [u32; 10] = [
-    1,
-    10,
-    100,
-    1_000,
-    10_000,
-    100_000,
-    1_000_000,
-    10_000_000,
-    100_000_000,
-    1_000_000_000,
-];
+const SMALL_POW10_32: [u32; 10] =
+    [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000];
 
 impl Format for f32 {
     type W = u32;

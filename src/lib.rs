@@ -100,9 +100,10 @@ impl<F: sealed::Sealed> Floating for F {
 
     #[inline]
     fn write_unchecked<W: Write>(self, dest: &mut W) -> Result<Notation, fmt::Error> {
-        let mut buf = [0u8; text::MAX_LEN];
+        let mut buf = [b'0'; text::MAX_LEN];
         let (len, notation) = format(self, &mut buf);
-        let s = core::str::from_utf8(&buf[..len]).map_err(|_| fmt::Error)?;
+        // Validating the whole fixed-size buffer is cheaper than a variable-length slice of it.
+        let s = core::str::from_utf8(&buf).map_err(|_| fmt::Error)?.get(..len).ok_or(fmt::Error)?;
         dest.write_str(s)?;
         Ok(notation)
     }
@@ -121,18 +122,12 @@ pub fn write<W: Write, V: Floating>(dest: &mut W, value: V) -> DtoaResult {
     value.write(dest)
 }
 
-/// The pure core: the text of `value` in `buf`, its length and its notation.
+/// The pure core: the text of `value` in `buf` (which arrives filled with `b'0'`), its
+/// length and its notation.
 #[inline(always)]
 fn format<F: Format>(value: F, buf: &mut [u8; text::MAX_LEN]) -> (usize, Notation) {
     if value.is_zero() {
-        buf[0] = b'0';
-        return (
-            1,
-            Notation {
-                decimal_point: false,
-                scientific: false,
-            },
-        );
+        return (1, Notation { decimal_point: false, scientific: false });
     }
     let source = grisu::digits::<F>(value.magnitude_bits());
     let decimal = round::shorten(source, F::PRECISION);

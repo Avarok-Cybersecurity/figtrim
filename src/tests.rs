@@ -10,22 +10,10 @@ fn text<V: Floating>(v: V) -> (String, Notation) {
     (s, n)
 }
 
-const PLAIN_INT: Notation = Notation {
-    decimal_point: false,
-    scientific: false,
-};
-const PLAIN_FRAC: Notation = Notation {
-    decimal_point: true,
-    scientific: false,
-};
-const SCI_INT: Notation = Notation {
-    decimal_point: false,
-    scientific: true,
-};
-const SCI_FRAC: Notation = Notation {
-    decimal_point: true,
-    scientific: true,
-};
+const PLAIN_INT: Notation = Notation { decimal_point: false, scientific: false };
+const PLAIN_FRAC: Notation = Notation { decimal_point: true, scientific: false };
+const SCI_INT: Notation = Notation { decimal_point: false, scientific: true };
+const SCI_FRAC: Notation = Notation { decimal_point: true, scientific: true };
 
 #[test]
 fn f64_worked_examples() {
@@ -52,10 +40,7 @@ fn f64_worked_examples() {
     }
     assert_eq!(text(f64::from_bits(0x3feffffffffffffb)).0, "1");
     assert_eq!(text(f64::from_bits(0x3eb0c6f7a0b5ed8b)).0, "10e-7");
-    assert_eq!(
-        text(f64::from_bits(0x3ff0000000000017)).0,
-        "1.00000000000001"
-    );
+    assert_eq!(text(f64::from_bits(0x3ff0000000000017)).0, "1.00000000000001");
 }
 
 #[test]
@@ -118,10 +103,7 @@ fn write_unchecked_prints_the_reference_numbers_for_non_finite() {
 
 #[test]
 fn error_display_texts() {
-    assert_eq!(
-        std::format!("{}", Error::NonFinite),
-        "cannot format a non-finite number"
-    );
+    assert_eq!(std::format!("{}", Error::NonFinite), "cannot format a non-finite number");
     assert_eq!(
         std::format!("{}", Error::Format(core::fmt::Error)),
         std::format!("{}", core::fmt::Error)

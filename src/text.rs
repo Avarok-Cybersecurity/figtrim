@@ -57,78 +57,46 @@ fn is_plain(exp0: i32) -> bool {
     -7 < exp0 && exp0 <= 20
 }
 
-/// Lays out `d` (negated when `negative`) and returns the bytes used and the notation.
+const PLAIN_INT: Notation = Notation { decimal_point: false, scientific: false };
+const PLAIN_FRAC: Notation = Notation { decimal_point: true, scientific: false };
+
+/// Lays out `d` (negated when `negative`) into `out`, which must arrive filled with `b'0'`
+/// (so zero padding costs nothing), and returns the bytes used and the notation.
 #[inline(always)]
 pub(crate) fn layout(negative: bool, d: &Decimal, out: &mut [u8; MAX_LEN]) -> (usize, Notation) {
-    let mut at = 0;
-    if negative {
-        out[0] = b'-';
-        at = 1;
-    }
+    let at = usize::from(negative);
+    out[0] = if negative { b'-' } else { b'0' };
     let count = d.count as usize;
     if !is_plain(d.exp0) {
         let point = count > 1;
         put_digits(out, at + count + usize::from(point), d.digits, count);
+        let mut end = at + 1 + usize::from(d.carried());
         if point {
             out[at] = out[at + 1];
             out[at + 1] = b'.';
-            at += count + 1;
-        } else {
-            at += 1;
-            if d.carried() {
-                out[at] = b'0';
-                at += 1;
-            }
+            end = at + count + 1;
         }
-        let len = put_exponent(out, at, d.exp0);
-        return (
-            len,
-            Notation {
-                decimal_point: point,
-                scientific: true,
-            },
-        );
+        let len = put_exponent(out, end, d.exp0);
+        return (len, Notation { decimal_point: point, scientific: true });
     }
     if d.point <= 0 {
-        let zeros = (-d.point) as usize;
-        out[at] = b'0';
         out[at + 1] = b'.';
-        for z in &mut out[at + 2..at + 2 + zeros] {
-            *z = b'0';
-        }
-        let end = at + 2 + zeros + count;
+        let end = at + 2 + (-d.point) as usize + count;
         put_digits(out, end, d.digits, count);
-        return (
-            end,
-            Notation {
-                decimal_point: true,
-                scientific: false,
-            },
-        );
+        return (end, PLAIN_FRAC);
     }
     let int_len = d.point as usize;
     if int_len < count {
-        let end = at + count + 1;
-        put_digits(out, end, d.digits, count);
-        out.copy_within(at + 1..at + 1 + int_len, at);
-        out[at + int_len] = b'.';
-        return (
-            end,
-            Notation {
-                decimal_point: true,
-                scientific: false,
-            },
-        );
+        // All digits in place, then the fraction moved one byte right by a fixed-size copy
+        // (int_len <= 14, so the 16-byte window stays inside the buffer).
+        put_digits(out, at + count, d.digits, count);
+        let from = at + int_len;
+        let mut window = [0u8; 16];
+        window.copy_from_slice(&out[from..from + 16]);
+        out[from + 1..from + 17].copy_from_slice(&window);
+        out[from] = b'.';
+        return (at + count + 1, PLAIN_FRAC);
     }
     put_digits(out, at + count, d.digits, count);
-    for z in &mut out[at + count..at + int_len] {
-        *z = b'0';
-    }
-    (
-        at + int_len,
-        Notation {
-            decimal_point: false,
-            scientific: false,
-        },
-    )
+    (at + int_len, PLAIN_INT)
 }
