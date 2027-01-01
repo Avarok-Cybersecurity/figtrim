@@ -49,7 +49,7 @@ less, are under [Benchmarks](#benchmarks).
 
 ```toml
 [dependencies]
-figtrim = "0.1"
+figtrim = "=0.1.0"
 ```
 
 ```rust
@@ -81,8 +81,10 @@ From dtoa-short 0.4, one line in Cargo.toml and no source change:
 ```diff
  [dependencies]
 - dtoa-short = "0.4"
-+ dtoa-short = { package = "figtrim", version = "0.1" }
++ dtoa-short = { package = "figtrim", version = "=0.1.0" }
 ```
+
+The pin is exact, so no later version reaches you before you choose it.
 
 From dtoa-short 0.3, point the same name at the 0.3 interface:
 
@@ -96,7 +98,7 @@ caller can notice:
 | | dtoa-short 0.4.0 | figtrim |
 |---|---|---|
 | `Floating`'s supertrait | `dtoa::Float` | a private sealing trait (no dependencies); calling the methods and naming `Floating` in bounds work unchanged |
-| dependencies | `dtoa` 1.x | none |
+| [dependencies](docs/DEPENDENCIES.md), all levels | 1 (`dtoa`) | 0 |
 | minimum Rust | not declared (1.68 through `dtoa` 1.0.11) | 1.65 |
 | text, `Notation`, errors, writer calls | | identical |
 
@@ -154,7 +156,7 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, rustc 1.100.1 (20dd
 | output | 6 / 15 significant digits | the same | the same | shortest round trip |
 | reports point and notation | yes | yes | yes | no |
 | NaN and infinity | error (`v0_3`: formatted) | error | formatted | caller's job (`format_finite`) |
-| dependencies | none | `dtoa` | `dtoa` | none |
+| [dependencies](docs/DEPENDENCIES.md), all levels | 0 | 1 | 1 | 0 |
 | `unsafe` in the crate | none (`forbid`) | not stated | not stated | yes |
 | licence | MIT OR Apache-2.0 | MPL-2.0 | MPL-2.0 | Apache-2.0 OR BSL-1.0 |
 

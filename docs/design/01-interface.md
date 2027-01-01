@@ -13,7 +13,7 @@ Every public item of dtoa-short 0.4.0, with the same names, paths, signatures, d
 
 ```toml
 [dependencies]
-dtoa-short = { package = "figtrim", version = "0.1" }
+dtoa-short = { package = "figtrim", version = "=0.1.0" }
 ```
 
 0.3 users point the same name at the module:

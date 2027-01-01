@@ -22,7 +22,7 @@ migration = [
   "# Cargo.toml: migrating is one line",
   " [dependencies]",
   "- dtoa-short = \"0.4\"",
-  "+ dtoa-short = { package = \"figtrim\", version = \"0.1\" }",
+  "+ dtoa-short = { package = \"figtrim\", version = \"=0.1.0\" }",
 ]
 
 [[stats]]
