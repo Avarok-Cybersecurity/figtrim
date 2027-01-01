@@ -20,7 +20,7 @@ Rust: 1.65 or newer; no_std, no allocation
 From 0.4, rename the dependency; no source change.
 
     [dependencies]
-    dtoa-short = { package = "figtrim", version = "0.1" }   # was dtoa-short = "0.4"
+    dtoa-short = { package = "figtrim", version = "=0.1.0" }   # was dtoa-short = "0.4"
 
 From 0.3 (the version cssparser 0.38 uses): `use figtrim::v0_3 as dtoa_short;`, whose write()
 formats NaN and infinities as 0.3.5 does.

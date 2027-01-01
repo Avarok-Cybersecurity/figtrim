@@ -8,7 +8,7 @@ figtrim formats a float as short decimal text: at most 6 significant digits for 
 `f64`, the way style engines serialise numbers. Its output is identical to
 [dtoa-short](https://crates.io/crates/dtoa-short)'s on all `f32` values and on every `f64` in a
 210-million-value test set, and dtoa-short's own tests pass unmodified against it. Add it with
-`figtrim = "0.1"` ([crates.io](https://crates.io/crates/figtrim), [docs.rs](https://docs.rs/figtrim));
+`figtrim = "=0.1.0"` ([crates.io](https://crates.io/crates/figtrim), [docs.rs](https://docs.rs/figtrim));
 it needs Rust 1.65 or newer, is `no_std` with no allocation and no dependencies, contains no
 `unsafe` code and is licensed MIT OR Apache-2.0.
 
@@ -53,7 +53,7 @@ From dtoa-short 0.4, change one line in Cargo.toml. No source change is needed:
 ```diff
  [dependencies]
 - dtoa-short = "0.4"
-+ dtoa-short = { package = "figtrim", version = "0.1" }
++ dtoa-short = { package = "figtrim", version = "=0.1.0" }
 ```
 
 From dtoa-short 0.3, point the same name at the 0.3 interface:
