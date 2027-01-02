@@ -18,3 +18,14 @@ dtoa-short.
 Laws that apply to every file: no `unsafe` (`#![forbid(unsafe_code)]`), no I/O in the core (the
 caller's `core::fmt::Write` is the only side effect, at the edge), no allocation, no panics,
 `no_std`, files at or under 250 lines, and a test that fails first for every behaviour.
+
+## Fuzzing
+
+The target `write` in `fuzz/` runs for two minutes on every pull request and push and for half an hour every week
+(`.github/workflows/fuzz.yml`), with overflow checks. It takes `f64` and `f32` values by their bits and as the nearest
+value to a decimal number, and compares the text and the notation of both interfaces with dtoa-short 0.4.0 and 0.3.5,
+run as black boxes. It also reads the text back, and writes to a destination that is exactly large enough and to one
+that is a byte short.
+
+Not covered: `write_unchecked` of the 0.4 interface on NaN and infinities by itself; the 0.3 interface, which is the same
+call, is compared there.
